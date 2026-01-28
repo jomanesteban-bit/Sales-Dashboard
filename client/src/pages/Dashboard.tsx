@@ -74,6 +74,8 @@ export default function Dashboard() {
   const upsellCount = records?.reduce((sum, r) => sum + Number(r.upsell || 0), 0) || 0;
   const upsellRate = stats.totalShipOk > 0 ? (upsellCount / stats.totalShipOk) * 100 : 0;
 
+  const conversionRate = stats.qualifiedInq > 0 ? (stats.newDeposits / stats.qualifiedInq) * 100 : 0;
+
   const handleExportPDF = async () => {
     const element = document.getElementById("dashboard-content");
     if (!element) return;
@@ -182,8 +184,9 @@ export default function Dashboard() {
                   delay={0.3}
                 />
                 <KpiCard 
-                  title="Qualified Inq." 
-                  value={stats.qualifiedInq.toLocaleString()}
+                  title="Conversion" 
+                  value={`${conversionRate.toFixed(1)}%`}
+                  subValue={`${stats.newDeposits} Deposits / ${stats.qualifiedInq} Inquiries`}
                   icon={Users}
                   color="warning"
                   delay={0.4}
