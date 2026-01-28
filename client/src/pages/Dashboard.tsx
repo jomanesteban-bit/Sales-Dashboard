@@ -21,16 +21,18 @@ export default function Dashboard() {
   // Fetch data
   const { data: allRecords, isLoading } = useKpiRecords({});
   
-  // Filter records based on selection
-  const records = allRecords?.filter(r => {
+  // Filter and aggregate records
+  const filteredByDate = allRecords?.filter(r => {
     const recordDate = new Date(r.date);
-    const monthMatch = recordDate.getMonth().toString() === selectedMonth;
-    const yearMatch = recordDate.getFullYear().toString() === selectedYear;
-    const teamMatch = selectedTeam === "overall" || r.team === selectedTeam;
-    return monthMatch && yearMatch && teamMatch;
+    return recordDate.getMonth().toString() === selectedMonth && 
+           recordDate.getFullYear().toString() === selectedYear;
   });
+
+  const records = selectedTeam === "overall" 
+    ? filteredByDate 
+    : filteredByDate?.filter(r => r.team === selectedTeam);
   
-  // Calculate stats on frontend for simplicity/responsiveness
+  // Stats calculation (already correctly handles summation of 'records' array)
   const stats = records ? {
     totalTarget: records.reduce((sum, r) => sum + Number(r.target), 0),
     totalShipOk: records.reduce((sum, r) => sum + Number(r.newDepositShipOk), 0),
