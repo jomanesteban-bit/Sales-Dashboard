@@ -65,15 +65,6 @@ export default function Dashboard() {
 
   const ytdProgress = ytdTarget > 0 ? (ytdShipOk / ytdTarget) * 100 : 0;
   
-  const getStatus = (progressValue: number) => {
-    if (progressValue >= 80) return { label: "On Track", color: "text-[hsl(var(--success))]" };
-    if (progressValue >= 50) return { label: "At Risk", color: "text-[hsl(var(--warning))]" };
-    return { label: "Critical", color: "text-destructive" };
-  };
-
-  const currentStatus = getStatus(progress);
-  const ytdStatus = getStatus(ytdProgress);
-
   // Stats calculation
   const stats = records ? {
     totalTarget: records.reduce((sum, r) => sum + Number(r.target), 0),
@@ -83,6 +74,16 @@ export default function Dashboard() {
   } : { totalTarget: 0, totalShipOk: 0, qualifiedInq: 0, newDeposits: 0 };
 
   const progress = stats.totalTarget > 0 ? (stats.totalShipOk / stats.totalTarget) * 100 : 0;
+
+  const getStatus = (progressValue: number) => {
+    if (progressValue >= 80) return { label: "On Track", color: "text-[hsl(var(--success))]" };
+    if (progressValue >= 50) return { label: "At Risk", color: "text-[hsl(var(--warning))]" };
+    return { label: "Critical", color: "text-destructive" };
+  };
+
+  const currentStatus = getStatus(progress);
+  const ytdStatus = getStatus(ytdProgress);
+
   const upsellCount = records?.reduce((sum, r) => sum + Number(r.upsell || 0), 0) || 0;
   const upsellRate = stats.totalShipOk > 0 ? (upsellCount / stats.totalShipOk) * 100 : 0;
 
