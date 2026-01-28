@@ -14,10 +14,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function Dashboard() {
   const [selectedMonth, setSelectedMonth] = useState<string>(new Date().getMonth().toString());
   const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString());
+  const [selectedTeam, setSelectedTeam] = useState<string>("overall");
+
+  const teams = ["OCENIA", "CYPRUS", "KENYA", "MOZAMBIQUE", "MALAWI", "JAMAICA", "BAHAMAS/GUYANA", "TRUCKS"];
 
   // Fetch data
-  const { data: records, isLoading } = useKpiRecords({ 
-    // In a real app, filter by date range based on month/year state
+  const { data: allRecords, isLoading } = useKpiRecords({});
+  
+  // Filter records based on selection
+  const records = allRecords?.filter(r => {
+    const recordDate = new Date(r.date);
+    const monthMatch = recordDate.getMonth().toString() === selectedMonth;
+    const yearMatch = recordDate.getFullYear().toString() === selectedYear;
+    const teamMatch = selectedTeam === "overall" || r.team === selectedTeam;
+    return monthMatch && yearMatch && teamMatch;
   });
   
   // Calculate stats on frontend for simplicity/responsiveness
@@ -80,8 +90,21 @@ export default function Dashboard() {
                 <SelectValue placeholder="Year" />
               </SelectTrigger>
               <SelectContent>
-                {["2023", "2024", "2025"].map(y => (
+                {["2023", "2024", "2025", "2026"].map(y => (
                   <SelectItem key={y} value={y}>{y}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={selectedTeam} onValueChange={setSelectedTeam}>
+              <SelectTrigger className="w-[160px] bg-card border-border shadow-sm">
+                <Users className="w-4 h-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder="Team" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="overall">Overall</SelectItem>
+                {teams.map(t => (
+                  <SelectItem key={t} value={t}>{t}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

@@ -18,7 +18,7 @@ interface KpiFormProps {
   onSuccess?: () => void;
 }
 
-const TEAMS = ["Alpha", "Beta", "Gamma", "Delta", "Omega", "Sales 1", "Sales 2"];
+const TEAMS = ["OCENIA", "CYPRUS", "KENYA", "MOZAMBIQUE", "MALAWI", "JAMAICA", "BAHAMAS/GUYANA", "TRUCKS"];
 
 // Helper to auto-calculate fields if needed, simplified here
 export function KpiForm({ initialData, mode = "create", onSuccess }: KpiFormProps) {
