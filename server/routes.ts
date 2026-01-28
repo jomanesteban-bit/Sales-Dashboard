@@ -90,7 +90,7 @@ async function seedDatabase() {
   const existing = await storage.getKpiRecords();
   if (existing.length === 0) {
     console.log("Seeding database with example KPI data...");
-    const teams = ["Team Alpha", "Team Beta", "Team Gamma"];
+    const teams = ["OCENIA", "CYPRUS", "KENYA", "MOZAMBIQUE", "MALAWI", "JAMAICA", "BAHAMAS/GUYANA", "TRUCKS"];
     const today = new Date();
     
     for (const team of teams) {
