@@ -1,6 +1,11 @@
 import { Sidebar } from "@/components/Sidebar";
 import { useState, useMemo } from "react";
 import { useKpiRecords, useKpiStats } from "@/hooks/use-kpi";
+import { KpiCard } from "@/components/KpiCard";
+import { TargetVsShipOkChart, BreakdownChart, TrendLineChart } from "@/components/KpiCharts";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Calendar, Download, Target, TrendingUp, Users } from "lucide-react";
 import { format } from "date-fns";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
