@@ -102,11 +102,11 @@ async function seedDatabase() {
         await storage.createKpiRecord({
           date: d.toISOString().split('T')[0],
           team,
-          target: Math.floor(Math.random() * 50) + 10, // Per unit target
-          qualifiedInquiries: Math.floor(Math.random() * 100) + 20,
-          newRegister: Math.floor(Math.random() * 50) + 10,
-          newDeposit: Math.floor(Math.random() * 30) + 5,
-          newDepositShipOk: Math.floor(Math.random() * 20) + 2,
+          target: Math.floor(Math.random() * 40) + 20, // Targets like 20-60 cars
+          qualifiedInquiries: Math.floor(Math.random() * 100) + 50,
+          newRegister: Math.floor(Math.random() * 50) + 20,
+          newDeposit: Math.floor(Math.random() * 30) + 10,
+          newDepositShipOk: Math.floor(Math.random() * 15) + 5,
           strategic: Math.floor(Math.random() * 10),
           retention: Math.floor(Math.random() * 5),
           notes: "Auto-generated seed data"
