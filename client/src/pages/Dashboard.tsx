@@ -48,22 +48,32 @@ export default function Dashboard() {
   // Get YTD Target (take the latest entered YTD target for each team in the selected year and sum them)
   const ytdTarget = useMemo(() => {
     const teamTargets = new Map();
-    // Use ALL records for the year to find the target, even if they are after the current selected month
+    // Use ALL records for the year to find the target
     allRecords?.forEach(r => {
       const recordDate = new Date(r.date);
-      if (recordDate.getFullYear().toString() === selectedYear && r.ytdTarget) {
+      if (recordDate.getFullYear().toString() === selectedYear && r.ytdTarget && Number(r.ytdTarget) > 0) {
         teamTargets.set(r.team, Number(r.ytdTarget));
       }
     });
     
     if (selectedTeam === "overall") {
-      return Array.from(teamTargets.values()).reduce((sum, t) => sum + t, 0);
+      const sum = Array.from(teamTargets.values()).reduce((sum, t) => sum + t, 0);
+      return sum;
     }
     return teamTargets.get(selectedTeam) || 0;
   }, [allRecords, selectedYear, selectedTeam]);
 
   const ytdProgress = ytdTarget > 0 ? (ytdShipOk / ytdTarget) * 100 : 0;
   
+  const getStatus = (progressValue: number) => {
+    if (progressValue >= 80) return { label: "On Track", color: "text-[hsl(var(--success))]" };
+    if (progressValue >= 50) return { label: "At Risk", color: "text-[hsl(var(--warning))]" };
+    return { label: "Critical", color: "text-destructive" };
+  };
+
+  const currentStatus = getStatus(progress);
+  const ytdStatus = getStatus(ytdProgress);
+
   // Stats calculation
   const stats = records ? {
     totalTarget: records.reduce((sum, r) => sum + Number(r.target), 0),
@@ -77,6 +87,13 @@ export default function Dashboard() {
   const upsellRate = stats.totalShipOk > 0 ? (upsellCount / stats.totalShipOk) * 100 : 0;
 
   const conversionRate = stats.qualifiedInq > 0 ? (stats.newDeposits / stats.qualifiedInq) * 100 : 0;
+
+  // Weekly tracking logic
+  const weeksInMonth = 4;
+  const weeklyTarget = stats.totalTarget / weeksInMonth;
+  const currentWeek = Math.min(Math.ceil(new Date().getDate() / 7), 4);
+  const targetToDate = weeklyTarget * currentWeek;
+  const weeklyStatus = stats.totalShipOk >= targetToDate ? "On Track" : "Behind Schedule";
 
   const handleExportPDF = async () => {
     const element = document.getElementById("dashboard-content");
@@ -171,7 +188,7 @@ export default function Dashboard() {
                 <KpiCard 
                   title="Ship OK" 
                   value={stats.totalShipOk.toLocaleString()} 
-                  subValue={`${progress.toFixed(1)}% of Target`}
+                  subValue={`${progress.toFixed(1)}% of Target - ${currentStatus.label} (${weeklyStatus})`}
                   icon={TrendingUp}
                   color="primary"
                   trend={{ value: parseFloat(progress.toFixed(1)), isPositive: progress >= 80 }}
@@ -182,7 +199,7 @@ export default function Dashboard() {
                   value={`${upsellRate.toFixed(1)}%`}
                   icon={TrendingUp}
                   color="success"
-                  trend={{ value: 5.2, isPositive: true }}
+                  trend={{ value: parseFloat(upsellRate.toFixed(1)), isPositive: true }}
                   delay={0.3}
                 />
                 <KpiCard 
@@ -198,7 +215,7 @@ export default function Dashboard() {
                   value={ytdShipOk.toLocaleString()}
                   icon={TrendingUp}
                   color="success"
-                  subValue={`${ytdProgress.toFixed(1)}% of annual target`}
+                  subValue={`${ytdProgress.toFixed(1)}% of annual target - ${ytdStatus.label}`}
                   delay={0.5}
                 />
               </>
