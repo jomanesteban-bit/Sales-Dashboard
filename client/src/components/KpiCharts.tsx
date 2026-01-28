@@ -102,12 +102,29 @@ export function BreakdownChart({ data }: ChartProps) {
       retention: acc.retention + Number(curr.retention || 0),
     }), { newDeposit: 0, strategic: 0, retention: 0 });
 
+    const totalValue = totals.newDeposit + totals.strategic + totals.retention;
+    
     return [
-      { name: 'New Deposit', value: totals.newDeposit },
-      { name: 'Strategic', value: totals.strategic },
-      { name: 'Retention', value: totals.retention },
+      { name: 'New Deposit', value: totals.newDeposit, percent: totalValue > 0 ? (totals.newDeposit / totalValue * 100).toFixed(1) : 0 },
+      { name: 'Strategic', value: totals.strategic, percent: totalValue > 0 ? (totals.strategic / totalValue * 100).toFixed(1) : 0 },
+      { name: 'Retention', value: totals.retention, percent: totalValue > 0 ? (totals.retention / totalValue * 100).toFixed(1) : 0 },
     ].filter(item => item.value > 0);
   }, [data]);
+
+  const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, name }: any) => {
+    const RADIAN = Math.PI / 180;
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+    if ((percent * 100) < 5) return null;
+
+    return (
+      <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-[10px] font-bold">
+        {`${(percent * 100).toFixed(0)}%`}
+      </text>
+    );
+  };
 
   return (
     <Card className="col-span-1 shadow-sm border-border/50">
@@ -126,12 +143,17 @@ export function BreakdownChart({ data }: ChartProps) {
               outerRadius={100}
               paddingAngle={5}
               dataKey="value"
+              labelLine={false}
+              label={renderCustomizedLabel}
             >
               {breakdownData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} strokeWidth={0} />
               ))}
             </Pie>
-            <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+            <Tooltip 
+              formatter={(value: number, name: string, props: any) => [`${value} units (${props.payload.percent}%)`, name]}
+              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} 
+            />
             <Legend verticalAlign="bottom" height={36}/>
           </PieChart>
         </ResponsiveContainer>

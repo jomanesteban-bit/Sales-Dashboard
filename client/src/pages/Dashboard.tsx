@@ -31,8 +31,21 @@ export default function Dashboard() {
   const records = selectedTeam === "overall" 
     ? filteredByDate 
     : filteredByDate?.filter(r => r.team === selectedTeam);
+
+  // YTD Calculation (January to current selected month of the selected year)
+  const ytdRecords = allRecords?.filter(r => {
+    const recordDate = new Date(r.date);
+    const month = recordDate.getMonth();
+    const year = recordDate.getFullYear();
+    const teamMatch = selectedTeam === "overall" || r.team === selectedTeam;
+    return year.toString() === selectedYear && 
+           month <= parseInt(selectedMonth) && 
+           teamMatch;
+  });
+
+  const ytdShipOk = ytdRecords?.reduce((sum, r) => sum + Number(r.newDepositShipOk), 0) || 0;
   
-  // Stats calculation (already correctly handles summation of 'records' array)
+  // Stats calculation
   const stats = records ? {
     totalTarget: records.reduce((sum, r) => sum + Number(r.target), 0),
     totalShipOk: records.reduce((sum, r) => sum + Number(r.newDepositShipOk), 0),
@@ -156,6 +169,14 @@ export default function Dashboard() {
                   icon={Users}
                   color="warning"
                   delay={0.4}
+                />
+                <KpiCard 
+                  title="YTD Ship OK" 
+                  value={ytdShipOk.toLocaleString()}
+                  icon={TrendingUp}
+                  color="success"
+                  subValue={`Since Jan ${selectedYear}`}
+                  delay={0.5}
                 />
               </>
             )}
