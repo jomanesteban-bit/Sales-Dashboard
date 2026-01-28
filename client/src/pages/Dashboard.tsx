@@ -45,6 +45,23 @@ export default function Dashboard() {
 
   const ytdShipOk = ytdRecords?.reduce((sum, r) => sum + Number(r.newDepositShipOk), 0) || 0;
   
+  // Get YTD Target (take the latest entered YTD target for each team in the selected year and sum them)
+  const ytdTarget = useMemo(() => {
+    const teamTargets = new Map();
+    ytdRecords?.forEach(r => {
+      if (r.ytdTarget) {
+        teamTargets.set(r.team, Number(r.ytdTarget));
+      }
+    });
+    
+    if (selectedTeam === "overall") {
+      return Array.from(teamTargets.values()).reduce((sum, t) => sum + t, 0);
+    }
+    return teamTargets.get(selectedTeam) || 0;
+  }, [ytdRecords, selectedTeam]);
+
+  const ytdProgress = ytdTarget > 0 ? (ytdShipOk / ytdTarget) * 100 : 0;
+  
   // Stats calculation
   const stats = records ? {
     totalTarget: records.reduce((sum, r) => sum + Number(r.target), 0),
@@ -175,7 +192,7 @@ export default function Dashboard() {
                   value={ytdShipOk.toLocaleString()}
                   icon={TrendingUp}
                   color="success"
-                  subValue={`Since Jan ${selectedYear}`}
+                  subValue={`${ytdProgress.toFixed(1)}% of annual target`}
                   delay={0.5}
                 />
               </>

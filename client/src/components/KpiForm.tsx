@@ -33,6 +33,7 @@ export function KpiForm({ initialData, mode = "create", onSuccess }: KpiFormProp
       date: new Date().toISOString().split('T')[0],
       team: "",
       target: 0,
+      ytdTarget: 0,
       qualifiedInquiries: 0,
       newRegister: 0,
       newDeposit: 0,
@@ -123,24 +124,46 @@ export function KpiForm({ initialData, mode = "create", onSuccess }: KpiFormProp
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="target"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Target (Units)</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="number" 
-                          {...field} 
-                          className="h-11 rounded-lg font-mono"
-                          onChange={e => field.onChange(parseFloat(e.target.value))} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="target"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Monthly Target</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            {...field} 
+                            className="h-11 rounded-lg font-mono"
+                            onChange={e => field.onChange(parseFloat(e.target.value))} 
+                          />
+                        </FormControl>
+                        <FormDescription className="text-[10px]">Monthly units goal</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="ytdTarget"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Year Target</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            {...field} 
+                            className="h-11 rounded-lg font-mono"
+                            onChange={e => field.onChange(parseFloat(e.target.value))} 
+                          />
+                        </FormControl>
+                        <FormDescription className="text-[10px]">Annual units goal</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
 
               {/* Metrics */}

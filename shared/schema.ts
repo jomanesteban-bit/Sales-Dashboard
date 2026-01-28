@@ -9,6 +9,7 @@ export const kpiRecords = pgTable("kpi_records", {
   
   // Metrics
   target: numeric("target").notNull(),
+  ytdTarget: numeric("ytd_target").default("0"),
   qualifiedInquiries: numeric("qualified_inquiries").default("0"),
   newRegister: numeric("new_register").default("0"),
   newDeposit: numeric("new_deposit").default("0"),
@@ -27,9 +28,8 @@ export const insertKpiSchema = createInsertSchema(kpiRecords).omit({
   id: true, 
   createdAt: true 
 }).extend({
-  // Ensure numeric strings are validated as numbers if needed, 
-  // though drizzle-zod usually handles schema types well.
   target: z.coerce.number().min(0, "Target must be positive"),
+  ytdTarget: z.coerce.number().min(0).optional(),
   qualifiedInquiries: z.coerce.number().min(0),
   newRegister: z.coerce.number().min(0),
   newDeposit: z.coerce.number().min(0),
