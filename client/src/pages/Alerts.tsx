@@ -54,7 +54,7 @@ export default function Alerts() {
                          </div>
                          <Progress value={progress} className="h-2 bg-destructive/10" indicatorClassName="bg-destructive" />
                          <p className="text-sm text-muted-foreground mt-2">
-                           Target: {Number(record.target).toLocaleString()} units • Achieved: {Number(record.newDepositShipOk).toLocaleString()} units
+                           Target: {Number(record.target).toLocaleString()} • Achieved: {Number(record.newDepositShipOk).toLocaleString()}
                          </p>
                        </div>
 

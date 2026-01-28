@@ -90,10 +90,10 @@ export default function DataTable() {
                           <div className="font-semibold text-primary">{record.team}</div>
                         </TableCell>
                         <TableCell className="text-right font-mono text-muted-foreground">
-                          {Number(record.target).toLocaleString()} units
+                          {Number(record.target).toLocaleString()}
                         </TableCell>
                         <TableCell className="text-right font-mono font-medium">
-                          {Number(record.newDepositShipOk).toLocaleString()} units
+                          {Number(record.newDepositShipOk).toLocaleString()}
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge variant={progress >= 80 ? "default" : "destructive"} className={progress >= 80 ? "bg-[hsl(var(--success))]" : ""}>

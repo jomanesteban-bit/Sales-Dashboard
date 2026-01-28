@@ -187,7 +187,7 @@ export function BreakdownChart({ data }: ChartProps) {
               ))}
             </Pie>
             <Tooltip 
-              formatter={(value: number, name: string, props: any) => [`${value} units (${props.payload.percent}%)`, name]}
+              formatter={(value: number, name: string, props: any) => [`${value} (${props.payload.percent}%)`, name]}
               contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} 
             />
             <Legend verticalAlign="bottom" height={36}/>

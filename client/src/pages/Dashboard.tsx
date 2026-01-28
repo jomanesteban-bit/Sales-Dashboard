@@ -158,14 +158,14 @@ export default function Dashboard() {
               <>
                 <KpiCard 
                   title="Total Target" 
-                  value={`${stats.totalTarget.toLocaleString()} units`} 
+                  value={stats.totalTarget.toLocaleString()} 
                   icon={Target}
                   color="default"
                   delay={0.1}
                 />
                 <KpiCard 
                   title="Ship OK" 
-                  value={`${stats.totalShipOk.toLocaleString()} units`} 
+                  value={stats.totalShipOk.toLocaleString()} 
                   subValue={`${progress.toFixed(1)}% of Target`}
                   icon={TrendingUp}
                   color="primary"
@@ -182,14 +182,14 @@ export default function Dashboard() {
                 />
                 <KpiCard 
                   title="Qualified Inq." 
-                  value={`${stats.qualifiedInq.toLocaleString()} units`}
+                  value={stats.qualifiedInq.toLocaleString()}
                   icon={Users}
                   color="warning"
                   delay={0.4}
                 />
                 <KpiCard 
                   title="YTD Ship OK" 
-                  value={`${ytdShipOk.toLocaleString()} units`}
+                  value={ytdShipOk.toLocaleString()}
                   icon={TrendingUp}
                   color="success"
                   subValue={`${ytdProgress.toFixed(1)}% of annual target`}
