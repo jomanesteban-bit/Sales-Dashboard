@@ -39,7 +39,7 @@ export function KpiCard({ title, value, subValue, icon: Icon, trend, color = "de
             </div>
             {trend && (
               <div className={cn(
-                "flex items-center text-xs font-semibold px-2 py-1 rounded-full",
+                "flex items-center text-sm font-bold px-2.5 py-1 rounded-full",
                 trend.isPositive ? "text-[hsl(var(--success))] bg-[hsl(var(--success))]/10" : "text-destructive bg-destructive/10"
               )}>
                 {trend.isPositive ? "+" : ""}{trend.value}%
@@ -51,7 +51,7 @@ export function KpiCard({ title, value, subValue, icon: Icon, trend, color = "de
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
             <h3 className="text-3xl font-bold font-display mt-1 tracking-tight text-foreground">{value}</h3>
             {subValue && (
-              <p className="text-xs text-muted-foreground mt-1">{subValue}</p>
+              <p className="text-sm font-semibold text-muted-foreground mt-1">{subValue}</p>
             )}
           </div>
         </CardContent>

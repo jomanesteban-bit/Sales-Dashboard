@@ -48,8 +48,10 @@ export default function Dashboard() {
   // Get YTD Target (take the latest entered YTD target for each team in the selected year and sum them)
   const ytdTarget = useMemo(() => {
     const teamTargets = new Map();
-    ytdRecords?.forEach(r => {
-      if (r.ytdTarget) {
+    // Use ALL records for the year to find the target, even if they are after the current selected month
+    allRecords?.forEach(r => {
+      const recordDate = new Date(r.date);
+      if (recordDate.getFullYear().toString() === selectedYear && r.ytdTarget) {
         teamTargets.set(r.team, Number(r.ytdTarget));
       }
     });
@@ -58,7 +60,7 @@ export default function Dashboard() {
       return Array.from(teamTargets.values()).reduce((sum, t) => sum + t, 0);
     }
     return teamTargets.get(selectedTeam) || 0;
-  }, [ytdRecords, selectedTeam]);
+  }, [allRecords, selectedYear, selectedTeam]);
 
   const ytdProgress = ytdTarget > 0 ? (ytdShipOk / ytdTarget) * 100 : 0;
   
