@@ -34,8 +34,31 @@ interface ChartProps {
 }
 
 export function TargetVsShipOkChart({ data }: ChartProps) {
-  // Aggregate data by month if multiple teams
-  // This is a simplified transformation for demo
+  const aggregatedData = useMemo(() => {
+    const monthlyMap = new Map();
+    
+    data.forEach(item => {
+      const date = new Date(item.date);
+      const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+      
+      if (!monthlyMap.has(monthKey)) {
+        monthlyMap.set(monthKey, {
+          date: item.date,
+          target: 0,
+          newDepositShipOk: 0,
+        });
+      }
+      
+      const entry = monthlyMap.get(monthKey);
+      entry.target += Number(item.target || 0);
+      entry.newDepositShipOk += Number(item.newDepositShipOk || 0);
+    });
+    
+    return Array.from(monthlyMap.values()).sort((a, b) => 
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+  }, [data]);
+
   return (
     <Card className="col-span-1 lg:col-span-2 shadow-sm border-border/50">
       <CardHeader>
@@ -44,7 +67,7 @@ export function TargetVsShipOkChart({ data }: ChartProps) {
       </CardHeader>
       <CardContent className="h-[350px]">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <ComposedChart data={aggregatedData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
             <XAxis 
               dataKey="date" 
@@ -163,11 +186,33 @@ export function BreakdownChart({ data }: ChartProps) {
 }
 
 export function TrendLineChart({ data }: ChartProps) {
-  // Calculate progress % for each point
-  const trendData = data.map(item => ({
-    ...item,
-    progress: item.target > 0 ? (Number(item.newDepositShipOk) / Number(item.target)) * 100 : 0
-  }));
+  const aggregatedTrendData = useMemo(() => {
+    const monthlyMap = new Map();
+    
+    data.forEach(item => {
+      const date = new Date(item.date);
+      const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+      
+      if (!monthlyMap.has(monthKey)) {
+        monthlyMap.set(monthKey, {
+          date: item.date,
+          target: 0,
+          newDepositShipOk: 0,
+        });
+      }
+      
+      const entry = monthlyMap.get(monthKey);
+      entry.target += Number(item.target || 0);
+      entry.newDepositShipOk += Number(item.newDepositShipOk || 0);
+    });
+    
+    return Array.from(monthlyMap.values())
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .map(item => ({
+        ...item,
+        progress: item.target > 0 ? (Number(item.newDepositShipOk) / Number(item.target)) * 100 : 0
+      }));
+  }, [data]);
 
   return (
     <Card className="col-span-1 lg:col-span-3 shadow-sm border-border/50">
@@ -177,7 +222,7 @@ export function TrendLineChart({ data }: ChartProps) {
       </CardHeader>
       <CardContent className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={trendData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <ComposedChart data={aggregatedTrendData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <defs>
               <linearGradient id="colorProgress" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={COLORS.primary} stopOpacity={0.2}/>
