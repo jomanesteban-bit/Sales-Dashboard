@@ -56,8 +56,8 @@ export function KpiCard({ title, value, subValue, icon: Icon, trend, color = "de
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: "easeOut" }}
     >
-      <Card className="overflow-hidden border-border/50 shadow-sm hover:shadow-md transition-shadow duration-300">
-        <CardContent className="p-6">
+      <Card className="overflow-hidden border-border/50 shadow-sm hover:shadow-md transition-shadow duration-300 h-full">
+        <CardContent className="p-6 flex flex-col h-full">
           <div className="flex justify-between items-start">
             <div className={cn("p-3 rounded-xl", colorMap[color])}>
               <Icon className="w-6 h-6" />
@@ -72,7 +72,7 @@ export function KpiCard({ title, value, subValue, icon: Icon, trend, color = "de
             )}
           </div>
           
-          <div className="mt-4">
+          <div className="mt-4 flex-1 flex flex-col justify-end">
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
             <h3 className="text-3xl font-bold font-display mt-1 tracking-tight text-foreground">{value}</h3>
             {subValue && (
