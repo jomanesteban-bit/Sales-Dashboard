@@ -11,17 +11,24 @@ import { KpiForm } from "@/components/KpiForm";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { type KpiRecord } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function DataTable() {
   const [search, setSearch] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const { data: records, isLoading } = useKpiRecords();
   const deleteMutation = useDeleteKpiRecord();
   const [editingRecord, setEditingRecord] = useState<KpiRecord | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  const filteredRecords = records?.filter(record => 
-    record.team.toLowerCase().includes(search.toLowerCase())
-  );
+  const teams = ["OCENIA", "CYPRUS", "KENYA", "MOZAMBIQUE", "MALAWI", "JAMAICA", "BAHAMAS/GUYANA", "TRUCKS"];
+
+  const filteredRecords = records?.filter(record => {
+    const teamMatch = record.team.toLowerCase().includes(search.toLowerCase());
+    const recordMonth = new Date(record.date).getMonth().toString();
+    const monthMatch = selectedMonth === "all" || recordMonth === selectedMonth;
+    return teamMatch && monthMatch;
+  });
 
   const handleDelete = (id: number) => {
     deleteMutation.mutate(id);
@@ -38,7 +45,7 @@ export default function DataTable() {
               <p className="text-muted-foreground mt-1">Manage and audit all KPI entries.</p>
             </div>
             
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input 
@@ -48,9 +55,20 @@ export default function DataTable() {
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
-              <Button variant="outline" size="icon">
-                <Filter className="w-4 h-4" />
-              </Button>
+              
+              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                <SelectTrigger className="w-[140px] bg-card border-border shadow-sm">
+                  <SelectValue placeholder="Month" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Months</SelectItem>
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <SelectItem key={i} value={i.toString()}>
+                      {format(new Date(2024, i, 1), "MMMM")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
