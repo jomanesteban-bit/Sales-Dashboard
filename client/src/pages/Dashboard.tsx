@@ -103,16 +103,16 @@ export default function Dashboard() {
               <>
                 <KpiCard 
                   title="Total Target" 
-                  value={`$${stats.totalTarget.toLocaleString()}`} 
+                  value={stats.totalTarget.toLocaleString()} 
                   icon={Target}
                   color="default"
                   delay={0.1}
                 />
                 <KpiCard 
                   title="Ship OK" 
-                  value={`$${stats.totalShipOk.toLocaleString()}`} 
+                  value={stats.totalShipOk.toLocaleString()} 
                   subValue={`${progress.toFixed(1)}% of Target`}
-                  icon={DollarSign}
+                  icon={TrendingUp}
                   color="primary"
                   trend={{ value: parseFloat(progress.toFixed(1)), isPositive: progress >= 80 }}
                   delay={0.2}

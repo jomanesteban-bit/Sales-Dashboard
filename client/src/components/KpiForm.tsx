@@ -128,7 +128,7 @@ export function KpiForm({ initialData, mode = "create", onSuccess }: KpiFormProp
                   name="target"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Target ($)</FormLabel>
+                      <FormLabel>Target (Units)</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
