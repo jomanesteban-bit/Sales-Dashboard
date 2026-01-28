@@ -71,7 +71,8 @@ export default function Dashboard() {
   } : { totalTarget: 0, totalShipOk: 0, qualifiedInq: 0, newDeposits: 0 };
 
   const progress = stats.totalTarget > 0 ? (stats.totalShipOk / stats.totalTarget) * 100 : 0;
-  const upsellRate = stats.newDeposits > 0 ? (stats.totalShipOk / stats.newDeposits) * 100 : 0;
+  const upsellCount = records?.reduce((sum, r) => sum + Number(r.upsell || 0), 0) || 0;
+  const upsellRate = stats.totalShipOk > 0 ? (upsellCount / stats.totalShipOk) * 100 : 0;
 
   const handleExportPDF = async () => {
     const element = document.getElementById("dashboard-content");

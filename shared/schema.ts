@@ -18,6 +18,7 @@ export const kpiRecords = pgTable("kpi_records", {
   newDepositShipOk: numeric("new_deposit_ship_ok").default("0"),
   strategic: numeric("strategic").default("0"),
   retention: numeric("retention").default("0"),
+  upsell: numeric("upsell").default("0"),
   
   // Metadata
   notes: text("notes"),
@@ -36,6 +37,7 @@ export const insertKpiSchema = createInsertSchema(kpiRecords).omit({
   newDepositShipOk: z.coerce.number().min(0),
   strategic: z.coerce.number().min(0),
   retention: z.coerce.number().min(0),
+  upsell: z.coerce.number().min(0),
 });
 
 export type KpiRecord = typeof kpiRecords.$inferSelect;

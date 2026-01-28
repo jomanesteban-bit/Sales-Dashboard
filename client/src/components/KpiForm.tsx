@@ -40,6 +40,7 @@ export function KpiForm({ initialData, mode = "create", onSuccess }: KpiFormProp
       newDepositShipOk: 0,
       strategic: 0,
       retention: 0,
+      upsell: 0,
       notes: "",
     },
   });
@@ -233,6 +234,19 @@ export function KpiForm({ initialData, mode = "create", onSuccess }: KpiFormProp
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Retention</FormLabel>
+                          <FormControl>
+                            <Input type="number" {...field} className="rounded-lg font-mono" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="upsell"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Upsell</FormLabel>
                           <FormControl>
                             <Input type="number" {...field} className="rounded-lg font-mono" />
                           </FormControl>
