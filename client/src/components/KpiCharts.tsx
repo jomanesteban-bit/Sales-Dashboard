@@ -144,7 +144,7 @@ export function BreakdownChart({ data }: ChartProps) {
 
     return (
       <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-[10px] font-bold">
-        {`${(percent * 100).toFixed(0)}%`}
+        {`${(percent).toFixed(0)}%`}
       </text>
     );
   };
@@ -167,7 +167,20 @@ export function BreakdownChart({ data }: ChartProps) {
               paddingAngle={5}
               dataKey="value"
               labelLine={false}
-              label={renderCustomizedLabel}
+              label={({ cx, cy, midAngle, innerRadius, outerRadius, percent, name, value, payload }) => {
+                const RADIAN = Math.PI / 180;
+                const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                if (payload.percent < 5) return null;
+
+                return (
+                  <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-[10px] font-bold">
+                    {`${payload.percent}%`}
+                  </text>
+                );
+              }}
             >
               {breakdownData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} strokeWidth={0} />
