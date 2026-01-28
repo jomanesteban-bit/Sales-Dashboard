@@ -25,6 +25,31 @@ export function KpiCard({ title, value, subValue, icon: Icon, trend, color = "de
     default: "text-muted-foreground bg-muted",
   };
 
+  const renderSubValue = (text: string) => {
+    const parts = text.split(" - ");
+    if (parts.length < 2) return text;
+
+    const [percent, statusPart] = parts;
+    const isSuccess = statusPart.includes("On Track");
+    const isWarning = statusPart.includes("At Risk");
+    const isDanger = statusPart.includes("Critical") || statusPart.includes("Behind Schedule");
+
+    const statusColor = isSuccess 
+      ? "text-[hsl(var(--success))]" 
+      : isWarning 
+        ? "text-[hsl(var(--warning))]" 
+        : isDanger 
+          ? "text-destructive" 
+          : "text-muted-foreground";
+
+    return (
+      <span className="flex flex-wrap items-center gap-1">
+        <span>{percent} - </span>
+        <span className={cn("font-bold", statusColor)}>{statusPart}</span>
+      </span>
+    );
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -51,7 +76,9 @@ export function KpiCard({ title, value, subValue, icon: Icon, trend, color = "de
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
             <h3 className="text-3xl font-bold font-display mt-1 tracking-tight text-foreground">{value}</h3>
             {subValue && (
-              <p className="text-sm font-semibold text-muted-foreground mt-1">{subValue}</p>
+              <p className="text-sm font-semibold text-muted-foreground mt-1">
+                {renderSubValue(subValue)}
+              </p>
             )}
           </div>
         </CardContent>

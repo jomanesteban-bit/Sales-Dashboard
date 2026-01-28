@@ -94,7 +94,9 @@ export default function Dashboard() {
   const weeklyTarget = stats.totalTarget / weeksInMonth;
   const currentWeek = Math.min(Math.ceil(new Date().getDate() / 7), 4);
   const targetToDate = weeklyTarget * currentWeek;
-  const weeklyStatus = stats.totalShipOk >= targetToDate ? "On Track" : "Behind Schedule";
+  const isWeeklyOnTrack = stats.totalShipOk >= targetToDate;
+  const weeklyStatus = isWeeklyOnTrack ? "On Track" : "Behind Schedule";
+  const weeklyColor = isWeeklyOnTrack ? "text-[hsl(var(--success))]" : "text-destructive";
 
   const handleExportPDF = async () => {
     const element = document.getElementById("dashboard-content");
