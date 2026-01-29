@@ -2,7 +2,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { useState, useMemo } from "react";
 import { useKpiRecords, useKpiStats } from "@/hooks/use-kpi";
 import { KpiCard } from "@/components/KpiCard";
-import { TargetVsShipOkChart, BreakdownChart, TrendLineChart } from "@/components/KpiCharts";
+import { TargetVsShipOkChart, BreakdownChart, TrendLineChart, YtdPerformanceChart } from "@/components/KpiCharts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Calendar, Download, Target, TrendingUp, Users } from "lucide-react";
@@ -236,6 +236,7 @@ export default function Dashboard() {
               <>
                 <TargetVsShipOkChart data={records.slice(0, 12)} />
                 <BreakdownChart data={records} />
+                <YtdPerformanceChart data={allRecords || []} />
                 <TrendLineChart data={records.slice(-6)} />
               </>
             )}

@@ -33,6 +33,111 @@ interface ChartProps {
   data: any[];
 }
 
+export function YtdPerformanceChart({ data }: ChartProps) {
+  const ytdAggrData = useMemo(() => {
+    const monthlyMap = new Map();
+    
+    // Sort all records by date first
+    const sortedAll = [...data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    
+    let cumulativeShipOk = 0;
+    const yearTargets = new Map();
+
+    sortedAll.forEach(item => {
+      const date = new Date(item.date);
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const monthKey = `${year}-${month}`;
+      
+      if (!monthlyMap.has(monthKey)) {
+        monthlyMap.set(monthKey, {
+          date: item.date,
+          shipOk: 0,
+        });
+      }
+      
+      const entry = monthlyMap.get(monthKey);
+      entry.shipOk += Number(item.newDepositShipOk || 0);
+
+      if (item.ytdTarget && Number(item.ytdTarget) > 0) {
+        yearTargets.set(item.team, Number(item.ytdTarget));
+      }
+    });
+
+    const totalAnnualTarget = Array.from(yearTargets.values()).reduce((sum, t) => sum + t, 0);
+    
+    const result = [];
+    const sortedMonths = Array.from(monthlyMap.values()).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    
+    for (const month of sortedMonths) {
+      cumulativeShipOk += month.shipOk;
+      result.push({
+        date: month.date,
+        cumulativeShipOk,
+        annualTarget: totalAnnualTarget,
+        progress: totalAnnualTarget > 0 ? (cumulativeShipOk / totalAnnualTarget) * 100 : 0
+      });
+    }
+    
+    return result;
+  }, [data]);
+
+  return (
+    <Card className="col-span-1 lg:col-span-3 shadow-sm border-border/50">
+      <CardHeader>
+        <CardTitle>YTD Cumulative Performance</CardTitle>
+        <CardDescription>Cumulative Ship OK vs Annual Target</CardDescription>
+      </CardHeader>
+      <CardContent className="h-[350px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={ytdAggrData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+            <XAxis 
+              dataKey="date" 
+              tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', { month: 'short' })}
+              axisLine={false}
+              tickLine={false}
+              dy={10}
+            />
+            <YAxis 
+              axisLine={false}
+              tickLine={false}
+              dx={-10}
+            />
+            <Tooltip 
+              cursor={{ fill: 'rgba(0,0,0,0.05)' }}
+              contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+              formatter={(value: number, name: string) => [
+                name === 'progress' ? `${value.toFixed(1)}%` : value.toLocaleString(),
+                name === 'cumulativeShipOk' ? 'Cumulative Ship OK' : name === 'annualTarget' ? 'Annual Target' : 'Progress %'
+              ]}
+            />
+            <Legend verticalAlign="top" height={36}/>
+            <Area
+              type="monotone"
+              dataKey="cumulativeShipOk"
+              name="Cumulative Ship OK"
+              stroke={COLORS.primary}
+              fill={COLORS.primary}
+              fillOpacity={0.1}
+              strokeWidth={3}
+            />
+            <Line
+              type="stepAfter"
+              dataKey="annualTarget"
+              name="Annual Target"
+              stroke={COLORS.destructive}
+              strokeDasharray="5 5"
+              strokeWidth={2}
+              dot={false}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function TargetVsShipOkChart({ data }: ChartProps) {
   const aggregatedData = useMemo(() => {
     const monthlyMap = new Map();
